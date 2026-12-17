@@ -1,8 +1,8 @@
 ---
-category: Subclass / Ranger Conclave
+category: Subclass
 ---
 
-# Ranger : Star Thrower
+# Ranger: Star Thrower
 
 *Rangers of this conclave read the night sky as both map and arsenal. By binding thrown weapons to a chosen constellation, they call down flashes of celestial power on their quarry and recall their star-marked arms with a gesture.*
 

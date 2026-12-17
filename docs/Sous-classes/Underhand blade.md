@@ -1,8 +1,8 @@
 ---
-category: Subclass / Rogue Archetype
+category: Subclass
 ---
 
-# Rogue : Underhand Blade
+# Rogue: Underhand Blade
 
 *Some people will do anything to win a fight. Rogues who follow the Underhand Blade know that honor is of no use to the dead.*
 

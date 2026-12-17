@@ -1,8 +1,8 @@
 ---
-category: Subclass / Sorcerer Bloodline
+category: Subclass
 ---
 
-# Sorcerer : Thirsty blade bloodline
+# Sorcerer: Thirsty blade bloodline
 
 *It is said that these sorcerers placed a portion of their soul into their weapon. The blade answers its master's call, sharing in the power and the hunger that comes with their bond.*
 

@@ -1,5 +1,5 @@
 ---
-category: Subclass / Fighter Martial Archetype
+category: Subclass
 ---
 
 # Fighter: Revised Arcane Archer

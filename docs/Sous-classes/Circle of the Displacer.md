@@ -1,8 +1,8 @@
 ---
-category: Subclass / Druid Circle
+category: Subclass
 ---
 
-# Druid : Circle of the Displacer
+# Druid: Circle of the Displacer
 
 *Druids of the Circle of the Displacer are as rare as the beasts they admire—and just as formidable.*
 
@@ -15,11 +15,11 @@ At 2nd level, using Wild Shape, you gain the ability to transform into a displac
 
 Level Required | Shape
 ---------------|------
-2 | [Displacer Cub](../../08-Monster/Fiches/Displacer%20Cub.md)
-6 | [Young Displacer Beast](../../08-Monster/Fiches/Young%20Displacer%20Beast.md)
-10 | [Displacer Beast](../../08-Monster/Fiches/Displacer%20Beast.md)
-14 | [Ancient Displacer Beast](../../08-Monster/Fiches/Ancient%20Displacer%20Beast.md)
-18 | [Mythic Displacer Beast](../../08-Monster/Fiches/Mythic%20Displacer%20Beast.md)
+2 | [Displacer Cub](../08-Monster/Fiches/Displacer%20Cub.md)
+6 | [Young Displacer Beast](../08-Monster/Fiches/Young%20Displacer%20Beast.md)
+10 | [Displacer Beast](../08-Monster/Fiches/Displacer%20Beast.md)
+14 | [Ancient Displacer Beast](../08-Monster/Fiches/Ancient%20Displacer%20Beast.md)
+18 | [Mythic Displacer Beast](../08-Monster/Fiches/Mythic%20Displacer%20Beast.md)
 
 At 18th level, while you are transformed by Displacer Shapes, you can only cast illusion spells with Beast Spells feature.
 

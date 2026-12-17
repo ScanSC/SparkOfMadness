@@ -19,7 +19,7 @@ category: Race
 
 - __Fox Cunning__ : You have proficiency in Deception and Stealth skills. When rolling a Deception check, add your intelligence modifier (minimum 0) to the roll.
 
-- __Desert Wanderer__ : You have been accustomed to deserts and [sandstorms](../../09-Other/Sandstorm.md) since childhood. While in a sandstorm, you have advantage on saving throws against its effects and can see through it to a distance of 30 feet.
+- __Desert Wanderer__ : You have been accustomed to deserts and [sandstorms](../09-Other/Sandstorm.md) since childhood. While in a sandstorm, you have advantage on saving throws against its effects and can see through it to a distance of 30 feet.
 You also don't suffer adverse effects from high temperatures in the desert.
 
 - __Languages__ : Your character can speak, read, and write Common and one other language that you and your DM agree is appropriate for the character. The Player’s Handbook offers a list of languages to choose from. The DM is free to modify that list for a campaign.

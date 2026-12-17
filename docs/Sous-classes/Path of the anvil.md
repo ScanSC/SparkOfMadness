@@ -1,8 +1,8 @@
 ---
-category: Subclass / Barbarian Primal Path
+category: Subclass
 ---
 
-# Barbarian : path of the anvil
+# Barbarian: path of the anvil
 
 *Barbarians who follow the Path of the Anvil temper their fury like iron in a forge. Their rage kindles a searing inner heat, turning each blow into a hammer strike and making them stubborn defenders who grow more dangerous the longer a battle rages.*
 

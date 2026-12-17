@@ -2,7 +2,7 @@
 category: Weapon
 ---
 
-# Weapon : Bladed Buckler
+# Weapon: Bladed Buckler
 
 A small shield attached to the forearm. The front of the shield joins into a wide, sharp blade.
 
