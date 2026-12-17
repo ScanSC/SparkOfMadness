@@ -17,6 +17,9 @@ $sourceFiles = foreach ($directory in $sourceDirectories) {
 $sourceFiles = $sourceFiles | Sort-Object Name
 $managedFiles = @()
 $managedFileLookup = @{}
+$subclassPages = @()
+$racePages = @()
+$weaponPages = @()
 $legacyDirectories = @{
     'Sous-classes' = 'Content\SubClasses'
     'Races' = 'Content\Races'
@@ -88,7 +91,7 @@ foreach ($sourceFile in $sourceFiles) {
         )
     }
 
-    $publishedContent = [regex]::Replace($publishedContent, '(?m)^# Weapon\s*:\s*', '# Weapon: ')
+    $publishedContent = [regex]::Replace($publishedContent, '(?m)^# Weapon\s*:\s*', '# ')
     $publishedContent = $publishedContent.Replace('../../08-Monster/', '../08-Monster/')
     $publishedContent = $publishedContent.Replace('../../09-Other/', '../09-Other/')
 
@@ -103,6 +106,37 @@ foreach ($sourceFile in $sourceFiles) {
     [System.IO.File]::WriteAllText($destinationPath, $publishedContent, $utf8NoBom)
     $managedFiles += $destinationRelativePath
     $managedFileLookup[$destinationRelativePath] = $true
+
+    $headingMatch = [regex]::Match($publishedContent, '(?m)^#\s+(.+?)\s*$')
+    if (-not $headingMatch.Success) {
+        throw "Missing page heading: $sourcePath"
+    }
+
+    $pageTitle = $headingMatch.Groups[1].Value.Trim()
+    $pagePath = $destinationRelativePath.Replace('\', '/')
+    if ($destinationDirectory -eq 'Sous-classes') {
+        $subclassHeading = [regex]::Match($pageTitle, '^([^:]+):\s*(.+)$')
+        if (-not $subclassHeading.Success) {
+            throw "Subclass heading must include its parent class: $sourcePath"
+        }
+
+        $subclassTitle = $subclassHeading.Groups[2].Value.Trim()
+        if ($sourceFile.Name -eq 'Path of the anvil.md') {
+            $subclassTitle = 'Path of the Anvil'
+        } elseif ($sourceFile.Name -eq 'Thirsty blade bloodline.md') {
+            $subclassTitle = 'Thirsty Blade Bloodline'
+        }
+
+        $subclassPages += [pscustomobject]@{
+            Class = $subclassHeading.Groups[1].Value.Trim()
+            Title = $subclassTitle
+            Path = $pagePath
+        }
+    } elseif ($destinationDirectory -eq 'Races') {
+        $racePages += [pscustomobject]@{ Title = $pageTitle; Path = $pagePath }
+    } else {
+        $weaponPages += [pscustomobject]@{ Title = $pageTitle; Path = $pagePath }
+    }
 
     $legacyPath = Join-Path $docsRoot (Join-Path $legacyDirectories[$destinationDirectory] $sourceFile.Name)
     if (Test-Path -LiteralPath $legacyPath -PathType Leaf) {
@@ -143,6 +177,80 @@ if (Test-Path -LiteralPath $manifestPath -PathType Leaf) {
 }
 
 [System.IO.File]::WriteAllLines($manifestPath, [string[]]$managedFiles, $utf8NoBom)
+
+$navLines = @(
+    'nav:'
+    '  - Home: index.md'
+    '  - Subclasses:'
+)
+
+$parentClasses = $subclassPages | Select-Object -ExpandProperty Class -Unique | Sort-Object
+foreach ($parentClass in $parentClasses) {
+    $navLines += "      - '$($parentClass.Replace("'", "''"))':"
+    $classPages = $subclassPages | Where-Object { $_.Class -eq $parentClass } | Sort-Object Title
+    foreach ($page in $classPages) {
+        $navLines += "          - '$($page.Title.Replace("'", "''"))': '$($page.Path.Replace("'", "''"))'"
+    }
+}
+
+$navLines += '  - Races:'
+foreach ($page in ($racePages | Sort-Object Title)) {
+    $navLines += "      - '$($page.Title.Replace("'", "''"))': '$($page.Path.Replace("'", "''"))'"
+}
+
+$navLines += '  - Weapons:'
+foreach ($page in ($weaponPages | Sort-Object Title)) {
+    $navLines += "      - '$($page.Title.Replace("'", "''"))': '$($page.Path.Replace("'", "''"))'"
+}
+
+$navLines += '  - Feats:'
+$featsDirectory = Join-Path $docsRoot 'Feats'
+foreach ($file in (Get-ChildItem -LiteralPath $featsDirectory -Filter '*.md' -File | Sort-Object Name)) {
+    $content = [System.IO.File]::ReadAllText($file.FullName)
+    $heading = [regex]::Match($content, '(?m)^#{1,6}\s+(.+?)\s*$')
+    if (-not $heading.Success) {
+        throw "Missing page heading: $($file.FullName)"
+    }
+
+    $relativePath = $file.FullName.Substring($docsRoot.Length + 1).Replace('\', '/')
+    $title = $heading.Groups[1].Value.Trim()
+    $navLines += "      - '$($title.Replace("'", "''"))': '$($relativePath.Replace("'", "''"))'"
+}
+
+$navLines += '  - Monsters:'
+$monsterDirectory = Join-Path $docsRoot '08-Monster\Fiches'
+foreach ($file in (Get-ChildItem -LiteralPath $monsterDirectory -Filter '*.md' -File | Sort-Object Name)) {
+    $content = [System.IO.File]::ReadAllText($file.FullName)
+    $heading = [regex]::Match($content, '(?m)^#\s+(.+?)\s*$')
+    if (-not $heading.Success) {
+        throw "Missing page heading: $($file.FullName)"
+    }
+
+    $relativePath = $file.FullName.Substring($docsRoot.Length + 1).Replace('\', '/')
+    $title = $heading.Groups[1].Value.Trim()
+    $navLines += "      - '$($title.Replace("'", "''"))': '$($relativePath.Replace("'", "''"))'"
+}
+
+$navLines += '  - Other:'
+$otherDirectory = Join-Path $docsRoot '09-Other'
+foreach ($file in (Get-ChildItem -LiteralPath $otherDirectory -Filter '*.md' -File | Sort-Object Name)) {
+    $content = [System.IO.File]::ReadAllText($file.FullName)
+    $heading = [regex]::Match($content, '(?m)^#{1,6}\s+(.+?)\s*$')
+    if (-not $heading.Success) {
+        throw "Missing page heading: $($file.FullName)"
+    }
+
+    $relativePath = $file.FullName.Substring($docsRoot.Length + 1).Replace('\', '/')
+    $title = $heading.Groups[1].Value.Trim()
+    $navLines += "      - '$($title.Replace("'", "''"))': '$($relativePath.Replace("'", "''"))'"
+}
+
+$mkdocsPath = Join-Path $repoRoot 'mkdocs.yml'
+$mkdocsConfig = [System.IO.File]::ReadAllText($mkdocsPath)
+$mkdocsConfig = [regex]::Replace($mkdocsConfig, '(?ms)\r?\nnav:\s*\r?\n.*\z', '')
+$mkdocsConfig = $mkdocsConfig.TrimEnd() + [Environment]::NewLine + [Environment]::NewLine
+$mkdocsConfig += ($navLines -join [Environment]::NewLine) + [Environment]::NewLine
+[System.IO.File]::WriteAllText($mkdocsPath, $mkdocsConfig, $utf8NoBom)
 
 $linkedFiles = @(
     @{

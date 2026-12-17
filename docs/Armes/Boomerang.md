@@ -2,7 +2,7 @@
 category: Weapon
 ---
 
-# Weapon: Boomerang
+# Boomerang
 
 A sharp boomerang.
 

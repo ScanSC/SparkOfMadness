@@ -19,3 +19,42 @@ markdown_extensions:
   - md_in_html
   - meta
   - tables
+
+nav:
+  - Home: index.md
+  - Subclasses:
+      - 'Barbarian':
+          - 'Path of the Anvil': 'Sous-classes/Path of the anvil.md'
+      - 'Bard':
+          - 'School of the Cascade': 'Sous-classes/School of the cascade.md'
+      - 'Druid':
+          - 'Circle of the Cauldron': 'Sous-classes/CircleOfTheCauldron.md'
+          - 'Circle of the Displacer': 'Sous-classes/Circle of the Displacer.md'
+      - 'Fighter':
+          - 'Revised Arcane Archer': 'Sous-classes/Arcane archer revisited.md'
+      - 'Paladin':
+          - 'Oath of Splendor': 'Sous-classes/Oath of Splendor.md'
+      - 'Ranger':
+          - 'Star Thrower': 'Sous-classes/Star thrower.md'
+      - 'Rogue':
+          - 'Card Bettor': 'Sous-classes/Card Bettor.md'
+          - 'Thrower': 'Sous-classes/Thrower.md'
+          - 'Underhand Blade': 'Sous-classes/Underhand blade.md'
+      - 'Sorcerer':
+          - 'Thirsty Blade Bloodline': 'Sous-classes/Thirsty blade bloodline.md'
+  - Races:
+      - 'Kensut': 'Races/Kensut.md'
+  - Weapons:
+      - 'Bladed Buckler': 'Armes/Bladed Buckler.md'
+      - 'Boomerang': 'Armes/Boomerang.md'
+      - 'Heavy Boomerang': 'Armes/Heavy Boomerang.md'
+  - Feats:
+      - 'Feats': 'Feats/Feats.md'
+  - Monsters:
+      - 'Ancient Displacer Beast': '08-Monster/Fiches/Ancient Displacer Beast.md'
+      - 'Displacer Beast': '08-Monster/Fiches/Displacer Beast.md'
+      - 'Displacer Cub': '08-Monster/Fiches/Displacer Cub.md'
+      - 'Mythic Displacer Beast': '08-Monster/Fiches/Mythic Displacer Beast.md'
+      - 'Young Displacer Beast': '08-Monster/Fiches/Young Displacer Beast.md'
+  - Other:
+      - 'Sandstorm': '09-Other/Sandstorm.md'

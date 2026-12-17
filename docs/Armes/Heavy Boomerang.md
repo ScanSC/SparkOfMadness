@@ -2,7 +2,7 @@
 category: Weapon
 ---
 
-# Weapon: Heavy Boomerang
+# Heavy Boomerang
 
 A wheighted boomerang.
 
