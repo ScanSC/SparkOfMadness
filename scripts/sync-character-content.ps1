@@ -2,68 +2,147 @@ $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $vaultRoot = Split-Path -Parent $repoRoot
-$characterSheets = Join-Path $vaultRoot '07-Character-Creation\Fiches'
+$characterOptionsRoot = Join-Path $vaultRoot '07-Character-Creation'
 $docsRoot = Join-Path $repoRoot 'docs'
-
-$copyMap = @{
-    'CircleOfTheCauldron.md' = 'Content\SubClasses\CircleOfTheCauldron.md'
-    'Arcane archer revisited.md' = 'Content\SubClasses\Arcane archer revisited.md'
-    'Card Bettor.md' = 'Content\SubClasses\Card Bettor.md'
-    'Circle of the Displacer.md' = 'Content\SubClasses\Circle of the Displacer.md'
-    'Oath of Splendor.md' = 'Content\SubClasses\Oath of Splendor.md'
-    'Path of the anvil.md' = 'Content\SubClasses\Path of the anvil.md'
-    'School of the cascade.md' = 'Content\SubClasses\School of the cascade.md'
-    'Star thrower.md' = 'Content\SubClasses\Star thrower.md'
-    'Thirsty blade bloodline.md' = 'Content\SubClasses\Thirsty blade bloodline.md'
-    'Underhand blade.md' = 'Content\SubClasses\Underhand blade.md'
-    'Kensut.md' = 'Content\Races\Kensut.md'
-    'Bladed Buckler.md' = 'Content\Equipment\Bladed Buckler.md'
-}
-
-$categoryMap = @{
-    'CircleOfTheCauldron.md' = 'Subclass / Druid Circle'
-    'Arcane archer revisited.md' = 'Subclass / Fighter Martial Archetype'
-    'Card Bettor.md' = 'Subclass / Rogue Archetype'
-    'Circle of the Displacer.md' = 'Subclass / Druid Circle'
-    'Oath of Splendor.md' = 'Subclass / Paladin Oath'
-    'Path of the anvil.md' = 'Subclass / Barbarian Primal Path'
-    'School of the cascade.md' = 'Subclass / Bard College'
-    'Star thrower.md' = 'Subclass / Ranger Conclave'
-    'Thirsty blade bloodline.md' = 'Subclass / Sorcerer Bloodline'
-    'Underhand blade.md' = 'Subclass / Rogue Archetype'
-    'Kensut.md' = 'Race'
-    'Bladed Buckler.md' = 'Weapon'
-}
-
 $utf8NoBom = New-Object System.Text.UTF8Encoding -ArgumentList $false
-
-foreach ($sourceName in $copyMap.Keys) {
-    $sourcePath = Join-Path $characterSheets $sourceName
-    $destinationPath = Join-Path $docsRoot $copyMap[$sourceName]
-
-    if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) {
-        throw "Source file not found: $sourcePath"
+$sourceDirectories = @('Armes', 'Races', 'Sous-classes')
+$sourceFiles = foreach ($directory in $sourceDirectories) {
+    $sourceDirectory = Join-Path $characterOptionsRoot $directory
+    if (-not (Test-Path -LiteralPath $sourceDirectory -PathType Container)) {
+        throw "Character option folder not found: $sourceDirectory"
     }
 
-    Copy-Item -LiteralPath $sourcePath -Destination $destinationPath -Force
-
-    $characterContent = [System.IO.File]::ReadAllText($destinationPath)
-    $characterContent = [regex]::Replace(
-        $characterContent,
-        '(?m)^category: .+$',
-        "category: $($categoryMap[$sourceName])"
-    )
-    [System.IO.File]::WriteAllText($destinationPath, $characterContent, $utf8NoBom)
+    Get-ChildItem -LiteralPath $sourceDirectory -Filter '*.md' -File
+}
+$sourceFiles = $sourceFiles | Sort-Object Name
+$managedFiles = @()
+$managedFileLookup = @{}
+$legacyDirectories = @{
+    'Sous-classes' = 'Content\SubClasses'
+    'Races' = 'Content\Races'
+    'Armes' = 'Content\Equipment'
 }
 
-$archerPath = Join-Path $docsRoot 'Content\SubClasses\Arcane archer revisited.md'
-$archerContent = [System.IO.File]::ReadAllText($archerPath)
-$archerContent = [regex]::Replace(
-    $archerContent,
-    '(?m)^# [^\r\n]+$',
-    '# Fighter: Revised Arcane Archer'
-)
-[System.IO.File]::WriteAllText($archerPath, $archerContent, $utf8NoBom)
+$classNames = @{
+    'Guerrier' = 'Fighter'
+    'Druide' = 'Druid'
+    'Barbare' = 'Barbarian'
+    'Barde' = 'Bard'
+    'Paladin' = 'Paladin'
+    'Rogue' = 'Rogue'
+    'Ranger' = 'Ranger'
+    'Sorcerer' = 'Sorcerer'
+    'Druid' = 'Druid'
+    'Fighter' = 'Fighter'
+    'Barbarian' = 'Barbarian'
+    'Bard' = 'Bard'
+}
+
+foreach ($sourceFile in $sourceFiles) {
+    $sourcePath = $sourceFile.FullName
+    $sourceContent = [System.IO.File]::ReadAllText($sourcePath)
+    $categoryMatch = [regex]::Match($sourceContent, '(?m)^category:\s*(.+?)\s*$')
+
+    if (-not $categoryMatch.Success) {
+        throw "Missing category metadata: $sourcePath"
+    }
+
+    $category = $categoryMatch.Groups[1].Value.Trim()
+    switch -Regex ($category) {
+        '^Sous-classe(?:\s|$)' {
+            $destinationDirectory = 'Sous-classes'
+            $publishedCategory = 'Subclass'
+            break
+        }
+        '^Race$' {
+            $destinationDirectory = 'Races'
+            $publishedCategory = 'Race'
+            break
+        }
+        'Weapon$' {
+            $destinationDirectory = 'Armes'
+            $publishedCategory = 'Weapon'
+            break
+        }
+        default {
+            throw "Unsupported character option category '$category' in $sourcePath"
+        }
+    }
+
+    $destinationRelativePath = Join-Path $destinationDirectory $sourceFile.Name
+    $destinationPath = Join-Path $docsRoot $destinationRelativePath
+    $destinationParent = Split-Path -Parent $destinationPath
+    New-Item -ItemType Directory -Force -Path $destinationParent | Out-Null
+
+    $publishedContent = [regex]::Replace(
+        $sourceContent,
+        '(?m)^category:\s*.+$',
+        "category: $publishedCategory"
+    )
+
+    foreach ($className in $classNames.Keys) {
+        $publishedContent = [regex]::Replace(
+            $publishedContent,
+            "(?m)^# $([regex]::Escape($className))\s*:\s*",
+            "# $($classNames[$className]): "
+        )
+    }
+
+    $publishedContent = [regex]::Replace($publishedContent, '(?m)^# Weapon\s*:\s*', '# Weapon: ')
+    $publishedContent = $publishedContent.Replace('../../08-Monster/', '../08-Monster/')
+    $publishedContent = $publishedContent.Replace('../../09-Other/', '../09-Other/')
+
+    if ($sourceFile.Name -eq 'Arcane archer revisited.md') {
+        $publishedContent = [regex]::Replace(
+            $publishedContent,
+            '(?m)^# [^\r\n]+$',
+            '# Fighter: Revised Arcane Archer'
+        )
+    }
+
+    [System.IO.File]::WriteAllText($destinationPath, $publishedContent, $utf8NoBom)
+    $managedFiles += $destinationRelativePath
+    $managedFileLookup[$destinationRelativePath] = $true
+
+    $legacyPath = Join-Path $docsRoot (Join-Path $legacyDirectories[$destinationDirectory] $sourceFile.Name)
+    if (Test-Path -LiteralPath $legacyPath -PathType Leaf) {
+        Remove-Item -LiteralPath $legacyPath
+    }
+}
+
+$legacyCauldronPath = Join-Path $docsRoot 'Content\SubClasses\Alchemist.md'
+if (Test-Path -LiteralPath $legacyCauldronPath -PathType Leaf) {
+    Remove-Item -LiteralPath $legacyCauldronPath
+}
+
+$legacyFeatsPath = Join-Path $docsRoot 'Content\Feats\Feats.md'
+$featsPath = Join-Path $docsRoot 'Feats\Feats.md'
+if ((Test-Path -LiteralPath $legacyFeatsPath -PathType Leaf) -and
+    -not (Test-Path -LiteralPath $featsPath -PathType Leaf)) {
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $featsPath) | Out-Null
+    Move-Item -LiteralPath $legacyFeatsPath -Destination $featsPath
+}
+
+$manifestPath = Join-Path $PSScriptRoot 'character-content-manifest.txt'
+if (Test-Path -LiteralPath $manifestPath -PathType Leaf) {
+    $docsRootPrefix = [System.IO.Path]::GetFullPath($docsRoot) + [System.IO.Path]::DirectorySeparatorChar
+    foreach ($previousRelativePath in Get-Content -LiteralPath $manifestPath -Encoding UTF8) {
+        if ([string]::IsNullOrWhiteSpace($previousRelativePath) -or $managedFileLookup.ContainsKey($previousRelativePath)) {
+            continue
+        }
+
+        $previousPath = [System.IO.Path]::GetFullPath((Join-Path $docsRoot $previousRelativePath))
+        if (-not $previousPath.StartsWith($docsRootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+            throw "Invalid path in character content manifest: $previousRelativePath"
+        }
+
+        if (Test-Path -LiteralPath $previousPath -PathType Leaf) {
+            Remove-Item -LiteralPath $previousPath
+        }
+    }
+}
+
+[System.IO.File]::WriteAllLines($manifestPath, [string[]]$managedFiles, $utf8NoBom)
 
 $linkedFiles = @(
     @{
@@ -97,6 +176,8 @@ foreach ($file in $linkedFiles) {
         throw "Source file not found: $($file.Source)"
     }
 
+    $destinationParent = Split-Path -Parent $file.Destination
+    New-Item -ItemType Directory -Force -Path $destinationParent | Out-Null
     Copy-Item -LiteralPath $file.Source -Destination $file.Destination -Force
 }
 

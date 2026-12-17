@@ -1,0 +1,15 @@
+Sous-classes\Arcane archer revisited.md
+Armes\Bladed Buckler.md
+Armes\Boomerang.md
+Sous-classes\Card Bettor.md
+Sous-classes\Circle of the Displacer.md
+Sous-classes\CircleOfTheCauldron.md
+Armes\Heavy Boomerang.md
+Races\Kensut.md
+Sous-classes\Oath of Splendor.md
+Sous-classes\Path of the anvil.md
+Sous-classes\School of the cascade.md
+Sous-classes\Star thrower.md
+Sous-classes\Thirsty blade bloodline.md
+Sous-classes\Thrower.md
+Sous-classes\Underhand blade.md
